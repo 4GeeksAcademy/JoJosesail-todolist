@@ -16,48 +16,30 @@ from pathlib import Path
 
 
 TODO_FILE = Path(__file__).with_name("todos.csv")
-LEGACY_TODO_FILE = Path(__file__).with_name("todos.txt")
 TODOS: list[str] = []
 
 
 def load_todos() -> list[str]:
-	"""Carga tareas desde todos.csv.
-
-	Si todos.csv no existe, intenta cargar desde todos.txt para mantener
-	compatibilidad con versiones previas.
-	"""
+	"""Carga tareas desde todos.csv."""
 	TODOS.clear()
-
-	source_file = TODO_FILE if TODO_FILE.exists() else LEGACY_TODO_FILE
-	if not source_file.exists():
+	if not TODO_FILE.exists():
 		return TODOS
 
-	if source_file.suffix == ".csv":
-		with source_file.open("r", newline="", encoding="utf-8") as csv_file:
-			reader = csv.reader(csv_file)
-			for row in reader:
-				if row and row[0].strip():
-					TODOS.append(row[0].strip())
-	else:
-		with source_file.open("r", encoding="utf-8") as text_file:
-			for line in text_file:
-				task = line.strip()
-				if task:
-					TODOS.append(task)
+	with TODO_FILE.open("r", newline="", encoding="utf-8") as csv_file:
+		reader = csv.reader(csv_file)
+		for row in reader:
+			if row and row[0].strip():
+				TODOS.append(row[0].strip())
 
 	return TODOS
 
 
 def save_todos() -> None:
-	"""Guarda todas las tareas en todos.csv y una copia en todos.txt."""
+	"""Guarda todas las tareas en todos.csv."""
 	with TODO_FILE.open("w", newline="", encoding="utf-8") as csv_file:
 		writer = csv.writer(csv_file)
 		for task in TODOS:
 			writer.writerow([task])
-
-	with LEGACY_TODO_FILE.open("w", encoding="utf-8") as text_file:
-		for task in TODOS:
-			text_file.write(f"{task}\n")
 
 
 def add_one_task(title: str) -> None:
@@ -87,14 +69,19 @@ def delete_task(number_to_delete: int) -> str:
 
 
 def run_interactive_mode() -> None:
-	"""Ejecuta un loop interactivo para agregar/listar/eliminar tareas."""
+	"""Ejecuta un loop interactivo con menu numerico."""
 	load_todos()
-	print("Gestor de tareas iniciado. Opciones: add, list, delete, exit")
+	print("Gestor de tareas iniciado.")
 
 	while True:
-		action = input("\nAccion (add/list/delete/exit): ").strip().lower()
+		print("\nMenu:")
+		print("1. Agregar tarea")
+		print("2. Ver lista")
+		print("3. Borrar tarea")
+		print("4. Salir")
+		action = input("Elige una opcion (1-4): ").strip()
 
-		if action == "add":
+		if action == "1":
 			title = input("Titulo de la tarea: ")
 			try:
 				add_one_task(title)
@@ -103,10 +90,15 @@ def run_interactive_mode() -> None:
 			except ValueError as error:
 				print(f"Error: {error}")
 
-		elif action == "list":
+		elif action == "2":
 			print_list(TODOS)
 
-		elif action == "delete":
+		elif action == "3":
+			if not TODOS:
+				print("No hay tareas para borrar.")
+				continue
+
+			print_list(TODOS)
 			number_text = input("Numero de tarea a eliminar: ").strip()
 			if not number_text.isdigit():
 				print("Error: Debes ingresar un numero entero positivo.")
@@ -119,12 +111,12 @@ def run_interactive_mode() -> None:
 			except IndexError as error:
 				print(f"Error: {error}")
 
-		elif action == "exit":
+		elif action == "4":
 			print("Hasta luego.")
 			break
 
 		else:
-			print("Accion no valida. Usa: add, list, delete o exit.")
+			print("Opcion no valida. Elige 1, 2, 3 o 4.")
 
 
 def build_parser() -> argparse.ArgumentParser:

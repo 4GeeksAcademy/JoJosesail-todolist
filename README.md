@@ -16,6 +16,13 @@ CLI ligera para gestionar tareas pendientes en terminal.
 python todo.py interactive
 ```
 
+Menu interactivo:
+
+- 1. Agregar
+- 2. Lista
+- 3. Borrar (muestra lista antes de borrar)
+- 4. Salir
+
 Tambien puedes usar comandos directos:
 
 ```bash
